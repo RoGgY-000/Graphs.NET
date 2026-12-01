@@ -347,10 +347,17 @@ namespace Tests.Data
 			// 15) 2 vertexes, 4 arcs, 4 reflexive arcs
 			{
 				GraphBuilder builder = new();
-				builder.AddArcAndVertices(0, 0); builder.AddArcAndVertices(0, 0);
-				builder.AddArcAndVertices(1, 1); builder.AddArcAndVertices(1, 1);
-				builder.AddArcAndVertices(0, 1); builder.AddArcAndVertices(0, 1);
-				builder.AddArcAndVertices(1, 0); builder.AddArcAndVertices(1, 0);
+				builder.AddArcAndVertices(0, 0);
+				builder.AddArcAndVertices(0, 0);
+
+				builder.AddArcAndVertices(0, 1);
+				builder.AddArcAndVertices(0, 1);
+
+				builder.AddArcAndVertices(1, 0);
+				builder.AddArcAndVertices(1, 0);
+
+				builder.AddArcAndVertices(1, 1);
+				builder.AddArcAndVertices(1, 1);
 
 				yield return new object[] {
 					builder.Build(),
@@ -466,7 +473,7 @@ namespace Tests.Data
 
 				builder.AddArcAndVertices(from, to);
 
-				if ( naive.TryGetValue(from, out List<int> value) )
+				if ( naive.TryGetValue(from, out List<int>? value) )
 				{
 					if ( value.Contains(to) )
 					{
@@ -505,7 +512,7 @@ namespace Tests.Data
 					AverageVertexDegree = 2f * arcCount / naive.Count,
 					DuplicateArcCount = duplicate,
 					ReflexiveArcsCount = reflexive,
-					IsAcyclic = !NaiveGraphExtensions.RunNaiveCycleDetection(naive, naive.Count),
+					IsAcyclic = !NaiveGraphExtensions.RunNaiveCycleDetection(naive),
 					VerticesAndArcs = VerticesAndArcs
 				}
 			];
@@ -520,6 +527,6 @@ namespace Tests.Data
 		public int DuplicateArcCount { get; set; }
 		public bool IsAcyclic { get; set; }
 		public int ReflexiveArcsCount { get; set; }
-		public Dictionary<int, int[]> VerticesAndArcs { get; set; }
+		public Dictionary<int, int[]> VerticesAndArcs { get; set; } = [];
 	}
 }
