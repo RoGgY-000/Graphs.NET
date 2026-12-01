@@ -312,10 +312,17 @@ namespace Tests.Data
 			// 15) 2 vertexes, 8 arcs, 4 reflexive arcs
 			{
 				GraphBuilder builder = new();
-				builder.AddArcAndVertices(0, 0); builder.AddArcAndVertices(0, 0);
-				builder.AddArcAndVertices(0, 1); builder.AddArcAndVertices(0, 1);
-				builder.AddArcAndVertices(1, 0); builder.AddArcAndVertices(1, 0);
-				builder.AddArcAndVertices(1, 1); builder.AddArcAndVertices(1, 1);
+				builder.AddArcAndVertices(0, 0);
+				builder.AddArcAndVertices(0, 0);
+
+				builder.AddArcAndVertices(0, 1);
+				builder.AddArcAndVertices(0, 1);
+
+				builder.AddArcAndVertices(1, 0);
+				builder.AddArcAndVertices(1, 0);
+
+				builder.AddArcAndVertices(1, 1);
+				builder.AddArcAndVertices(1, 1);
 
 				yield return new object[] {
 					builder,
@@ -427,7 +434,7 @@ namespace Tests.Data
 
 				builder.AddArcAndVertices(from, to);
 
-				if ( naive.TryGetValue(from, out List<int> value) )
+				if ( naive.TryGetValue(from, out List<int>? value) )
 				{
 					if ( value.Contains(to) )
 					{
@@ -477,6 +484,6 @@ namespace Tests.Data
 		public int ArcCount { get; set; }
 		public int VertexCapacity { get; set; }
 		public int VertexCount { get; set; }
-		public Dictionary<int, int[]> VerticesAndArcs { get; set; }
+		public Dictionary<int, int[]> VerticesAndArcs { get; set; } = [];
 	}
 }

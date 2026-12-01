@@ -155,7 +155,6 @@ namespace Benchmarks.Extensions
 			}
 		}
 
-
 		/// <summary>
 		/// Наивный поиск циклов в ориентированном графе с использованием HashSet и рекурсии.
 		/// </summary>
@@ -191,10 +190,16 @@ namespace Benchmarks.Extensions
 			HashSet<int> recStack)
 		{
 			// Если вершина уже находится в текущем стеке рекурсии — мы нашли цикл!
-			if ( recStack.Contains(u) ) return true;
+			if ( recStack.Contains(u) )
+			{
+				return true;
+			}
 
 			// Если она уже была полностью обработана ранее в другом обходе — тут цикла точно нет
-			if ( visited.Contains(u) ) return false;
+			if ( visited.Contains(u) )
+			{
+				return false;
+			}
 
 			// Помечаем вершину как посещенную глобально и добавляем в текущий путь рекурсии
 			visited.Add(u);
@@ -247,8 +252,15 @@ namespace Benchmarks.Extensions
 			Span<int> destination,
 			ref int resultIndex)
 		{
-			if ( recStack.Contains(u) ) return false; // Цикл!
-			if ( visited.Contains(u) ) return true;
+			if ( recStack.Contains(u) )
+			{
+				return false; // Цикл!
+			}
+
+			if ( visited.Contains(u) )
+			{
+				return true;
+			}
 
 			visited.Add(u);
 			recStack.Add(u);

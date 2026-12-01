@@ -6,7 +6,7 @@
 
 </div>
 
-A high-performance, zero-allocation, Native AOT-ready graph library for **.NET 10+** built on graph-specialized structures like Compressed Sparse Row (CSR) and forward star.
+A high-performance, zero-allocation, Native AOT-ready graph library for **.NET 8+** built on graph-specialized structures like Compressed Sparse Row (CSR) and forward star.
 
 Designed for large-scale graphs (tens to hundreds of millions of vertices) where traditional object-oriented graph libraries suffer from heavy memory overhead and GC pressure.
 
@@ -26,7 +26,7 @@ Designed for large-scale graphs (tens to hundreds of millions of vertices) where
 ## Installation
 
 ```bash
-dotnet add package Graphs.NET --prerelease
+dotnet add package Graphs.NET
 ```
 
 ---
@@ -189,7 +189,7 @@ Benchmarks were run using **BenchmarkDotNet** comparing **Graphs.NET** against *
 
 ## Requirements
 
-* **.NET 10.0** or later
+* **.NET 8.0** or later
 
 ## License
 
