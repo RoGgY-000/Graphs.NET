@@ -9,9 +9,6 @@ namespace Graphs.NET.Algorithms
 {
 	internal static class GraphOperaionsExtensions
 	{
-		internal static bool GraphEquals (this Graph graph, Graph other)
-		{
-
-		}
+		
 	}
 }

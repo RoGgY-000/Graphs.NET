@@ -97,23 +97,33 @@ namespace Graphs.NET.Core
 			_maxVertexIndex = maxVertexIndex;
 		}
 
+		/// <summary>
+		/// Determines whether the specified <see cref="Graph"/> instances are index-equal using <see cref="Equals(Graph?)"/> method.
+		/// </summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator == (Graph? left, Graph? right)
 		{
 			return left is null ? right is null : left.Equals(right);
 		}
 
+		/// <summary>
+		/// Determines whether the specified <see cref="Graph"/> instances are not index-equal using <see cref="Equals(Graph?)"/> method.
+		/// </summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator != (Graph? left, Graph? right)
 		{
 			return !(left == right);
 		}
 
 		/// <inheritdoc/>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public override bool Equals (object? obj)
 		{
 			return Equals(obj as Graph);
 		}
 
 		/// <inheritdoc/>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public override int GetHashCode ()
 		{
 			if ( Volatile.Read(ref _isHashCodeCalculated) )
@@ -242,6 +252,7 @@ namespace Graphs.NET.Core
 			return _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex]);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private float CalculateAverageVertexDegree ()
 		{
 			return VertexCount == 0 ? 0f : 2f * ArcCount / VertexCount;
