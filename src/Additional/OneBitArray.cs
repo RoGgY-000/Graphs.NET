@@ -63,6 +63,18 @@ namespace Graphs.NET.Additional
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public Span<int> AsSpan ()
+		{
+			return _array.AsSpan();
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool SequenceEqual (OneBitArray other)
+		{
+			return _array.SequenceEqual(other._array);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private void CopyTo (OneBitArray other)
 		{
 			_array.AsSpan().CopyTo(other._array.AsSpan());

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Graphs.NET.Additional;
 using Graphs.NET.Algorithms;
 
@@ -7,12 +8,14 @@ namespace Graphs.NET.Core
 	/// <summary>
 	/// Represents an immutable, cache-friendly directed graph stored in Compressed Sparse Row (CSR) format.
 	/// </summary>
-	public class Graph
+	public class Graph : IEquatable<Graph>
 	{
 		internal bool _isAcyclicCalculated = false;
+		internal bool _isHashCodeCalculated = false;
 
 		internal readonly OneBitArray _activeVertices;
 		internal readonly int _maxVertexIndex;
+		internal int _hashCode;
 		private protected readonly int[] _offsets;
 		private protected readonly int[] _targets;
 		private protected readonly GraphBuildingOptionsFixed _options;
@@ -94,6 +97,90 @@ namespace Graphs.NET.Core
 			_maxVertexIndex = maxVertexIndex;
 		}
 
+		public static bool operator == (Graph? left, Graph? right)
+		{
+			return left is null ? right is null : left.Equals(right);
+		}
+
+		public static bool operator != (Graph? left, Graph? right)
+		{
+			return !(left == right);
+		}
+
+		/// <inheritdoc/>
+		public override bool Equals (object? obj)
+		{
+			return Equals(obj as Graph);
+		}
+
+		/// <inheritdoc/>
+		public override int GetHashCode ()
+		{
+			if ( Volatile.Read(ref _isHashCodeCalculated) )
+			{
+				return _hashCode;
+			}
+			HashCode hash = new();
+			hash.Add(VertexCount);
+			hash.Add(ArcCount);
+			hash.Add(_maxVertexIndex);
+			if ( VertexCount > 0 )
+			{
+				hash.AddBytes(MemoryMarshal.AsBytes(_offsets.AsSpan()));
+				hash.AddBytes(MemoryMarshal.AsBytes(_activeVertices.AsSpan()));
+			}
+			if ( ArcCount > 0 )
+			{
+				hash.AddBytes(MemoryMarshal.AsBytes(_targets.AsSpan()));
+			}
+			_hashCode = hash.ToHashCode();
+			Volatile.Write(ref _isHashCodeCalculated, true);
+			return _hashCode;
+		}
+
+		/// <summary>
+		/// Determines whether the specified <see cref="Graph"/> is index-equal to the current <see cref="Graph"/>.
+		/// For example, if current graph is "0->1->2" : for <paramref name="other"/> "0->1->2" it will return <see langword="true"/>, but for <paramref name="other"/> "1->2->3" it will return <see langword="false"/>!
+		/// If you want to check equality by topology, use 
+		/// </summary>
+		/// <param name="other">The <see cref="Graph"/> to compare with the current <see cref="Graph"/>.</param>
+		/// <returns><see langword="true"/>, if <paramref name="other"/> is equal to the current <see cref="Graph"/> instance. Otherwise, false.</returns>
+		public bool Equals (Graph? other)
+		{
+			if ( other == null )
+			{
+				return false;
+			}
+			if ( ReferenceEquals(this, other) )
+			{
+				return true;
+			}
+			if ( ArcCount != other.ArcCount 
+				|| VertexCount != other.VertexCount 
+				|| _maxVertexIndex != other._maxVertexIndex )
+			{
+				return false;
+			}
+			if ( (AverageVertexDegree > -1 && other.AverageVertexDegree > -1
+					&& AverageVertexDegree != other.AverageVertexDegree)
+				|| (DuplicateArcCount > -1 && other.DuplicateArcCount > -1
+					&& DuplicateArcCount != other.DuplicateArcCount)
+				|| (ReflexiveArcCount > -1 && other.ReflexiveArcCount > -1
+					&& ReflexiveArcCount != other.ReflexiveArcCount) )
+			{
+				return false;
+			}
+			if ( _isAcyclicCalculated && other._isAcyclicCalculated
+				&& IsAcyclic != other.IsAcyclic )
+			{
+				return false;
+			}
+
+			return _activeVertices.SequenceEqual(other._activeVertices)
+				&& _offsets.SequenceEqual(other._offsets)
+				&& _targets.SequenceEqual(other._targets);
+		}
+
 		/// <summary>
 		/// Returns a read-only span of sorted target vertex indices adjacent to <paramref name="vertex"/>. Time complexity: O(1).
 		/// </summary>
@@ -109,7 +196,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(vertex, _maxVertexIndex);
 
 			return _activeVertices[vertex] == 1
-				? (ReadOnlySpan<int>) _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex])
+				? _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex])
 				: throw new ArgumentOutOfRangeException();
 		}
 
@@ -147,6 +234,12 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
 			return vertex <= _maxVertexIndex && _activeVertices[vertex] == 1;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		internal ReadOnlySpan<int> GetNeighborsUnckecked (int vertex)
+		{
+			return _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex]);
 		}
 
 		private float CalculateAverageVertexDegree ()
