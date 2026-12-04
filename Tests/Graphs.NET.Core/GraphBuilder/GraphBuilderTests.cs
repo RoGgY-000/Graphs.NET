@@ -6,40 +6,35 @@ namespace Tests.Graphs.NET.Core
 	public class GraphBuilderTests
 	{
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void ArcCapacity (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			Assert.Equal(expected.ArcCapacity, builder.ArcCapacity);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void ArcCount (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			Assert.Equal(expected.ArcCount, builder.ArcCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void VertexCapacity (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			Assert.Equal(expected.VertexCapacity, builder.VertexCapacity);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void VertexCount (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			Assert.Equal(expected.VertexCount, builder.VertexCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddArc (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -63,8 +58,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddArcAndVertices (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -82,8 +76,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddEdge (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -108,8 +101,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddEdgeAndVertices (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -128,8 +120,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddVertex (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -150,8 +141,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void AddVertices (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -178,8 +168,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void HasArc (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -194,8 +183,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void HasVertex (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -207,8 +195,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void RemoveArc (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] vertices = expected.VerticesAndArcs.Keys.ToArray();
@@ -253,8 +240,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphBuilderTestData.GetGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
-		[MemberData(nameof(GraphBuilderTestData.GetRandomGraphBuildersAndExpected), MemberType = typeof(GraphBuilderTestData))]
+		[ClassData<GraphBuilderTestData>]
 		public void RemoveVertex (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] vertices = expected.VerticesAndArcs.Keys.ToArray();

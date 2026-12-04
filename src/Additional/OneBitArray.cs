@@ -1,10 +1,11 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Graphs.NET.Additional
 {
 	internal class OneBitArray
 	{
-		private readonly int[] _array;
+		internal readonly int[] _array;
 
 		public static readonly OneBitArray Empty = new(0);
 
@@ -28,11 +29,12 @@ namespace Graphs.NET.Additional
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static int GetRequiredLengthFor (int itemCount) => (itemCount + 31) >> 5;
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static void Resize (ref OneBitArray array, int newCapacity)
 		{
 			if ( array == null )
 			{
-				array = new OneBitArray(newCapacity);
+				array = newCapacity == 0 ? Empty : new OneBitArray(newCapacity);
 			}
 			else if ( array.Length < newCapacity )
 			{
