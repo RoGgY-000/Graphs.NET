@@ -79,6 +79,7 @@ namespace Tests.Graphs.NET.Core
 		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
 		public void GetNeighborThrowsTests (Graph graph, ExpectedGraph expected)
 		{
+			int arcs = expected.ArcCount;
 			Assert.Throws<ArgumentOutOfRangeException>(() => graph.GetNeighbors(-1));
 			Assert.Throws<ArgumentOutOfRangeException>(() => graph.GetNeighbors(int.MaxValue));
 		}
@@ -141,6 +142,7 @@ namespace Tests.Graphs.NET.Core
 		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
 		public void HasVertexThrowsTests (Graph graph, ExpectedGraph expected)
 		{
+			int arcs = expected.ArcCount;
 			Assert.Throws<ArgumentOutOfRangeException>(() => graph.HasVertex(-1));
 		}
 	}

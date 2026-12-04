@@ -151,7 +151,6 @@ namespace Graphs.NET.Core
 		/// <summary>
 		/// Determines whether the specified <see cref="Graph"/> is index-equal to the current <see cref="Graph"/>.
 		/// For example, if current graph is "0->1->2" : for <paramref name="other"/> "0->1->2" it will return <see langword="true"/>, but for <paramref name="other"/> "1->2->3" it will return <see langword="false"/>!
-		/// If you want to check equality by topology, use 
 		/// </summary>
 		/// <param name="other">The <see cref="Graph"/> to compare with the current <see cref="Graph"/>.</param>
 		/// <returns><see langword="true"/>, if <paramref name="other"/> is equal to the current <see cref="Graph"/> instance. Otherwise, false.</returns>
@@ -205,9 +204,9 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(vertex, _maxVertexIndex);
 
-			return _activeVertices[vertex] == 1
+			return HasVertexUnckecked(vertex)
 				? _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex])
-				: throw new ArgumentOutOfRangeException();
+				: throw new ArgumentOutOfRangeException(nameof(vertex), "The vertex does not exists in the graph");
 		}
 
 		/// <summary>
@@ -227,8 +226,8 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(to);
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(to, _maxVertexIndex);
 
-			return _activeVertices[from] == 1 
-				&& _activeVertices[to] == 1 
+			return HasVertexUnckecked(from)
+				&& HasVertexUnckecked(to)
 				&& _targets.AsSpan(_offsets[from], _offsets[from + 1] - _offsets[from]).BinarySearch(to) >= 0;
 		}
 
@@ -243,13 +242,27 @@ namespace Graphs.NET.Core
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
-			return vertex <= _maxVertexIndex && _activeVertices[vertex] == 1;
+			return vertex <= _maxVertexIndex && HasVertexUnckecked(vertex);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal ReadOnlySpan<int> GetNeighborsUnckecked (int vertex)
 		{
 			return _targets.AsSpan(_offsets[vertex], _offsets[vertex + 1] - _offsets[vertex]);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		internal bool HasArcUnckecked (int from, int to)
+		{
+			return HasVertexUnckecked(from)
+				&& HasVertexUnckecked(to)
+				&& _targets.AsSpan(_offsets[from], _offsets[from + 1] - _offsets[from]).BinarySearch(to) >= 0;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		internal bool HasVertexUnckecked (int vertex)
+		{
+			return _activeVertices[vertex] == 1;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -268,10 +281,10 @@ namespace Graphs.NET.Core
 			int res = 0;
 			for ( int vertex = 0; vertex <= _maxVertexIndex; vertex++ )
 			{
-				if ( _activeVertices[vertex] == 1 )
+				if ( HasVertexUnckecked(vertex) )
 				{
 					int currentNeighbor = -1;
-					ReadOnlySpan<int> neighbors = GetNeighbors(vertex);
+					ReadOnlySpan<int> neighbors = GetNeighborsUnckecked(vertex);
 					foreach ( int neighbor in neighbors )
 					{
 						if ( currentNeighbor != neighbor )
@@ -298,9 +311,9 @@ namespace Graphs.NET.Core
 			int res = 0;
 			for ( int vertex = 0; vertex <= _maxVertexIndex; vertex++ )
 			{
-				if ( _activeVertices[vertex] == 1 )
+				if ( HasVertexUnckecked(vertex) )
 				{
-					ReadOnlySpan<int> neighbors = GetNeighbors(vertex);
+					ReadOnlySpan<int> neighbors = GetNeighborsUnckecked(vertex);
 					int firstReflexiveOccuredIndex = neighbors.BinarySearch(vertex);
 					
 					if ( firstReflexiveOccuredIndex >= 0 )

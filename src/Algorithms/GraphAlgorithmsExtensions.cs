@@ -42,12 +42,12 @@ namespace Graphs.NET.Algorithms
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(start, graph._maxVertexIndex);
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(end, graph._maxVertexIndex);
 
-			if ( graph._activeVertices[start] == 0 )
+			if ( !graph.HasVertexUnckecked(start) )
 			{
 				throw new ArgumentOutOfRangeException(nameof(start), "the vertex does not exist in the given graph");
 			}
 
-			if ( graph._activeVertices[end] == 0 )
+			if ( !graph.HasVertexUnckecked(end) )
 			{
 				throw new ArgumentOutOfRangeException(nameof(end), "the vertex does not exist in the given graph");
 			}
@@ -64,7 +64,7 @@ namespace Graphs.NET.Algorithms
 				return true;
 			}
 
-			if ( graph.GetNeighbors(start).IsEmpty )
+			if ( graph.GetNeighborsUnckecked(start).IsEmpty )
 			{
 				foundPathLength = -1;
 				return false;
@@ -75,7 +75,7 @@ namespace Graphs.NET.Algorithms
 				throw new ArgumentException("destination span is too short for path", nameof(destination));
 			}
 
-			if ( graph.HasArc(start, end) )
+			if ( graph.HasArcUnckecked(start, end) )
 			{
 				destination[0] = start;
 				destination[1] = end;
@@ -104,7 +104,7 @@ namespace Graphs.NET.Algorithms
 				while ( queueEnd > queueStart )
 				{
 					int vertex = queue[queueStart++];
-					ReadOnlySpan<int> neighbors = graph.GetNeighbors(vertex);
+					ReadOnlySpan<int> neighbors = graph.GetNeighborsUnckecked(vertex);
 					foreach ( int neighbor in neighbors )
 					{
 						if ( neighbor == end )
@@ -161,6 +161,76 @@ namespace Graphs.NET.Algorithms
 		}
 
 		/// <summary>
+		/// Computes the shortest distances (by edge count) from a given source vertex to all other vertices in the graph using breadth-first search.
+		/// </summary>
+		/// <param name="graph">The target graph.</param>
+		/// <param name="source">The index of the starting vertex.</param>
+		/// <param name="destination">
+		/// The buffer to write the shortest distances into, indexed by vertex index.
+		/// When this method returns, <c>destination[i]</c> contains the minimum number of edges from <paramref name="source"/> to vertex <c>i</c>
+		/// (<c>0</c> for <paramref name="source"/> itself), or <c>-1</c> if vertex <c>i</c> is unreachable or does not exist in <paramref name="graph"/>.
+		/// Must be large enough to accommodate the highest vertex index in <paramref name="graph"/>.
+		/// </param>
+		/// <exception cref="ArgumentOutOfRangeException">
+		/// Thrown when <paramref name="source"/> is negative or does not exist in <paramref name="graph"/>.
+		/// </exception>
+		/// <exception cref="ArgumentException">
+		/// Thrown when <paramref name="destination"/> is too short to hold distances for all vertex indices in <paramref name="graph"/>.
+		/// </exception>
+		public static void GetShortestDistances (this Graph graph, int source, Span<int> destination)
+		{
+			ArgumentOutOfRangeException.ThrowIfNegative(source, nameof(source));
+			ArgumentOutOfRangeException.ThrowIfGreaterThan(source, graph._maxVertexIndex, nameof(source));
+
+			if ( !graph.HasVertexUnckecked(source) )
+			{
+				throw new ArgumentOutOfRangeException(nameof(source), "the vertex does not exist in the given graph");
+			}
+			if ( destination.Length <= graph._maxVertexIndex )
+			{
+				throw new ArgumentException("destination span must be greater than graph max vertex", nameof(destination));
+			}
+
+			destination.Fill(-1);
+			destination[source] = 0;
+
+			if ( graph.GetNeighborsUnckecked(source).IsEmpty )
+			{
+				return;
+			}
+
+			int queueStart = 0, queueEnd = 0;
+
+			ArrayPool<int> pool = ArrayPool<int>.Shared;
+
+			int[] queue = pool.Rent(graph.VertexCount);
+
+			try
+			{
+				queue[queueEnd++] = source;
+				while ( queueEnd > queueStart )
+				{
+					int vertex = queue[queueStart++];
+					ReadOnlySpan<int> neighbors = graph.GetNeighborsUnckecked(vertex);
+					foreach ( int neighbor in neighbors )
+					{
+						int currentDistance = destination[vertex] + 1;
+
+						if ( destination[neighbor] == -1 )
+						{
+							destination[neighbor] = currentDistance;
+							queue[queueEnd++] = neighbor;
+						}
+					}
+				}
+			}
+			finally
+			{
+				pool.Return(queue);
+			}
+		}
+
+		/// <summary>
 		/// Attempts to compute a topological ordering of the vertices in the directed graph.
 		/// </summary>
 		/// <param name="graph">The target directed graph.</param>
@@ -200,98 +270,28 @@ namespace Graphs.NET.Algorithms
 			return success;
 		}
 
-		/// <summary>
-		/// Computes the shortest distances (by edge count) from a given source vertex to all other vertices in the graph using breadth-first search.
-		/// </summary>
-		/// <param name="graph">The target graph.</param>
-		/// <param name="source">The index of the starting vertex.</param>
-		/// <param name="destination">
-		/// The buffer to write the shortest distances into, indexed by vertex index.
-		/// When this method returns, <c>destination[i]</c> contains the minimum number of edges from <paramref name="source"/> to vertex <c>i</c>
-		/// (<c>0</c> for <paramref name="source"/> itself), or <c>-1</c> if vertex <c>i</c> is unreachable or does not exist in <paramref name="graph"/>.
-		/// Must be large enough to accommodate the highest vertex index in <paramref name="graph"/>.
-		/// </param>
-		/// <exception cref="ArgumentOutOfRangeException">
-		/// Thrown when <paramref name="source"/> is negative or does not exist in <paramref name="graph"/>.
-		/// </exception>
-		/// <exception cref="ArgumentException">
-		/// Thrown when <paramref name="destination"/> is too short to hold distances for all vertex indices in <paramref name="graph"/>.
-		/// </exception>
-		public static void GetShortestDistances (this Graph graph, int source, Span<int> destination)
+		internal static void TopologicalSortInCertainlyAcyclicGraph (Graph graph, Span<int> destination)
 		{
-			ArgumentOutOfRangeException.ThrowIfNegative(source, nameof(source));
-			ArgumentOutOfRangeException.ThrowIfGreaterThan(source, graph._maxVertexIndex, nameof(source));
-
-			if ( graph._activeVertices[source] == 0 )
-			{
-				throw new ArgumentOutOfRangeException(nameof(source), "the vertex does not exist in the given graph");
-			}
-			if ( destination.Length <= graph._maxVertexIndex )
-			{
-				throw new ArgumentException("destination span must be greater than graph max vertex", nameof(destination));
-			}
-
-			destination.Fill(-1);
-			destination[source] = 0;
-
-			if ( graph.GetNeighbors(source).IsEmpty )
+			if ( graph.VertexCount == 0 )
 			{
 				return;
 			}
 
-			int queueStart = 0, queueEnd = 0;
-
-			ArrayPool<int> pool = ArrayPool<int>.Shared;
-
-			int[] queue = pool.Rent(graph.VertexCount);
-
-			try
-			{
-				queue[queueEnd++] = source;
-				while ( queueEnd > queueStart )
-				{
-					int vertex = queue[queueStart++];
-					ReadOnlySpan<int> neighbors = graph.GetNeighbors(vertex);
-					foreach ( int neighbor in neighbors )
-					{
-						int currentDistance = destination[vertex] + 1;
-
-						if ( destination[neighbor] == -1 )
-						{
-							destination[neighbor] = currentDistance;
-							queue[queueEnd++] = neighbor;
-						}
-					}
-				}
-			}
-			finally
-			{
-				pool.Return(queue);
-			}
-		}
-
-		internal static void TopologicalSortInCertainlyAcyclicGraph (Graph g, Span<int> destination)
-		{
-			if ( g.VertexCount == 0 )
-			{
-				return;
-			}
-
-			int resultIndex = g.VertexCount - 1;
+			int resultIndex = graph.VertexCount - 1;
 			int stackEnd = 0;
-			int[] vStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
-			int[] nStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
+			int[] vStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
+			int[] nStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
 
-			int twoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(g._maxVertexIndex + 1);
+			int twoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(graph._maxVertexIndex + 1);
 			int[] visitedArray = ArrayPool<int>.Shared.Rent(twoBitArrayLength);
 			visitedArray.AsSpan(0, twoBitArrayLength).Clear();
 			TwoBitArraySpan visited = new(visitedArray.AsSpan());
 
 			try
 			{
-				for ( int vertex = 0; vertex <= g._maxVertexIndex; vertex++ )
+				for ( int vertex = 0; vertex <= graph._maxVertexIndex; vertex++ )
 				{
-					if ( g._activeVertices[vertex] == 1
+					if ( graph.HasVertexUnckecked(vertex)
 						&& visited[vertex] == 0 )
 					{
 						vStack[stackEnd] = vertex;
@@ -302,7 +302,7 @@ namespace Graphs.NET.Algorithms
 						while ( stackEnd > 0 )
 						{
 							int curr = vStack[stackEnd - 1];
-							ReadOnlySpan<int> neighbors = g.GetNeighbors(curr);
+							ReadOnlySpan<int> neighbors = graph.GetNeighborsUnckecked(curr);
 							int nextNeighborIndex = nStack[stackEnd - 1];
 							if ( nextNeighborIndex >= neighbors.Length )
 							{
@@ -334,28 +334,28 @@ namespace Graphs.NET.Algorithms
 			}
 		}
 
-		internal static bool TopologicalSortWithAcyclicityCheck (Graph g, Span<int> destination)
+		internal static bool TopologicalSortWithAcyclicityCheck (Graph graph, Span<int> destination)
 		{
-			if ( g.VertexCount == 0 )
+			if ( graph.VertexCount == 0 )
 			{
 				return true;
 			}
 
-			int resultIndex = g.VertexCount - 1;
+			int resultIndex = graph.VertexCount - 1;
 			int stackEnd = 0;
-			int[] vStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
-			int[] nStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
+			int[] vStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
+			int[] nStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
 
-			int twoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(g._maxVertexIndex + 1);
+			int twoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(graph._maxVertexIndex + 1);
 			int[] visitedArray = ArrayPool<int>.Shared.Rent(twoBitArrayLength);
 			visitedArray.AsSpan(0, twoBitArrayLength).Clear();
 			TwoBitArraySpan visited = new(visitedArray.AsSpan());
 
 			try
 			{
-				for ( int vertex = 0; vertex <= g._maxVertexIndex; vertex++ )
+				for ( int vertex = 0; vertex <= graph._maxVertexIndex; vertex++ )
 				{
-					if ( g._activeVertices[vertex] == 1
+					if ( graph.HasVertexUnckecked(vertex)
 						&& visited[vertex] == 0 )
 					{
 						vStack[stackEnd] = vertex;
@@ -366,7 +366,7 @@ namespace Graphs.NET.Algorithms
 						while ( stackEnd > 0 )
 						{
 							int curr = vStack[stackEnd - 1];
-							ReadOnlySpan<int> neighbors = g.GetNeighbors(curr);
+							ReadOnlySpan<int> neighbors = graph.GetNeighborsUnckecked(curr);
 							int nextNeighborIndex = nStack[stackEnd - 1];
 							if ( nextNeighborIndex >= neighbors.Length )
 							{
@@ -404,32 +404,32 @@ namespace Graphs.NET.Algorithms
 			}
 		}
 
-		internal static bool CalculateIsAcyclic (this Graph g)
+		internal static bool CalculateIsAcyclic (this Graph graph)
 		{
-			if ( g.ArcCount == 0 )
+			if ( graph.ArcCount == 0 )
 			{
 				return true;
 			}
-			else if ( !g.IsAllowingReflexiveArcs
-				&& g.ArcCount < 2 )
+			else if ( !graph.IsAllowingReflexiveArcs
+				&& graph.ArcCount < 2 )
 			{
 				return true;
 			}
 
 			int stackEnd = 0;
-			int[] vertexStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
-			int[] neighborStack = ArrayPool<int>.Shared.Rent(g._maxVertexIndex + 1);
+			int[] vertexStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
+			int[] neighborStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
 
-			int TwoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(g._maxVertexIndex + 1);
+			int TwoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(graph._maxVertexIndex + 1);
 			int[] visitedArray = ArrayPool<int>.Shared.Rent(TwoBitArrayLength);
 			visitedArray.AsSpan(0, TwoBitArrayLength).Clear();
 			TwoBitArraySpan visited = new(visitedArray.AsSpan());
 
 			try
 			{
-				for ( int vertex = 0; vertex <= g._maxVertexIndex; vertex++ )
+				for ( int vertex = 0; vertex <= graph._maxVertexIndex; vertex++ )
 				{
-					if ( g._activeVertices[vertex] == 1
+					if ( graph.HasVertexUnckecked(vertex)
 						&& visited[vertex] == 0 )
 					{
 						vertexStack[stackEnd] = vertex;
@@ -440,7 +440,7 @@ namespace Graphs.NET.Algorithms
 						while ( stackEnd > 0 )
 						{
 							int currentVertex = vertexStack[stackEnd - 1];
-							ReadOnlySpan<int> neighbors = g.GetNeighbors(currentVertex);
+							ReadOnlySpan<int> neighbors = graph.GetNeighborsUnckecked(currentVertex);
 							int nextNeighborIndex = neighborStack[stackEnd - 1];
 							if ( nextNeighborIndex >= neighbors.Length )
 							{
