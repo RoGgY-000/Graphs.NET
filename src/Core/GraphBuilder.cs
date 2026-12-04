@@ -59,7 +59,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(from, VertexCapacity);
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(to, VertexCapacity);
 
-			if ( _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+			if ( !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				throw new ArgumentOutOfRangeException();
 			}
@@ -105,7 +105,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(v1, VertexCapacity);
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(v2, VertexCapacity);
 
-			if ( _activeVertices[v1] == 0 || _activeVertices[v2] == 0 )
+			if ( !HasVertexUnckecked(v1) || !HasVertexUnckecked(v2) )
 			{
 				throw new ArgumentOutOfRangeException();
 			}
@@ -213,7 +213,7 @@ namespace Graphs.NET.Core
 				int maxVertexIndex = 0;
 				for ( int vertex = 0; vertex < VertexCapacity; vertex++ )
 				{
-					if ( _activeVertices[vertex] == 1 )
+					if ( HasVertexUnckecked(vertex) )
 					{
 						maxVertexIndex = vertex;
 
@@ -279,7 +279,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(to);
 
 			if ( from >= VertexCapacity || to >= VertexCapacity
-				|| _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+				|| !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				return false;
 			}
@@ -308,7 +308,7 @@ namespace Graphs.NET.Core
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
-			return vertex < VertexCapacity && _activeVertices[vertex] == 1;
+			return vertex < VertexCapacity && HasVertexUnckecked(vertex);
 		}
 
 		/// <summary>
@@ -323,7 +323,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(to);
 
 			if ( from >= VertexCapacity || to >= VertexCapacity
-				|| _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+				|| !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				return;
 			}
@@ -369,7 +369,7 @@ namespace Graphs.NET.Core
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
-			if ( vertex >= VertexCapacity || _activeVertices[vertex] == 0 )
+			if ( vertex >= VertexCapacity || !HasVertexUnckecked(vertex) )
 			{
 				return;
 			}
@@ -391,7 +391,7 @@ namespace Graphs.NET.Core
 
 			for ( int currentVertex = 0; currentVertex < VertexCapacity; currentVertex++ )
 			{
-				if ( _activeVertices[currentVertex] == 1 )
+				if ( HasVertexUnckecked(currentVertex) )
 				{
 					pointer = _tails[currentVertex];
 
@@ -464,6 +464,12 @@ namespace Graphs.NET.Core
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private protected bool HasVertexUnckecked (int vertex)
+		{
+			return _activeVertices[vertex] == 1;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private protected int InsertArc (int from, int to)
 		{
 			int arcIndex;
@@ -489,7 +495,7 @@ namespace Graphs.NET.Core
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private protected void CreateVertexIfNotExists (int vertex)
 		{
-			if ( _activeVertices[vertex] == 0 )
+			if ( !HasVertexUnckecked(vertex) )
 			{
 				_activeVertices[vertex] = 1;
 				VertexCount++;

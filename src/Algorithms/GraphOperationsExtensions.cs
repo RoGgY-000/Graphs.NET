@@ -7,7 +7,7 @@ using Graphs.NET.Core;
 
 namespace Graphs.NET.Algorithms
 {
-	internal static class GraphOperaionsExtensions
+	internal static class GraphOperationsExtensions
 	{
 		
 	}
