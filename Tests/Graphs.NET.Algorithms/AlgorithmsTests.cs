@@ -8,8 +8,7 @@ namespace Tests.Graphs.NET.Algorithms
 	public class AlgorithmsTests
 	{
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void ShortestPath (Graph graph, ExpectedGraph expected)
 		{
 			Span<int> spanForGraph = new int[expected.VertexCount].AsSpan();
@@ -34,9 +33,8 @@ namespace Tests.Graphs.NET.Algorithms
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		public void DistanceTree (Graph graph, ExpectedGraph expected)
+		[ClassData<GraphTestData>]
+		public void ShortestDistances (Graph graph, ExpectedGraph expected)
 		{
 			Span<int> spanForGraph = expected.VertexCount > 0 ? new int[expected.VerticesAndArcs.Keys.Max() + 1].AsSpan() : Span<int>.Empty;
 			Span<int> spanForNaive = expected.VertexCount > 0 ? new int[expected.VerticesAndArcs.Keys.Max() + 1].AsSpan() : Span<int>.Empty;
@@ -51,8 +49,7 @@ namespace Tests.Graphs.NET.Algorithms
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void TopologicalSort (Graph graph, ExpectedGraph expected)
 		{
 			Span<int> spanForGraph = new int[expected.VertexCount].AsSpan();
@@ -70,11 +67,10 @@ namespace Tests.Graphs.NET.Algorithms
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void TopologicalSortWithAcyclityCheck (Graph graph, ExpectedGraph expected)
 		{
-			graph._isAcyclicCalculated = false;
+			graph._isAcyclic = 0;
 
 			Span<int> spanForGraph = new int[expected.VertexCount].AsSpan();
 			Span<int> spanForNaive = new int[expected.VertexCount].AsSpan();

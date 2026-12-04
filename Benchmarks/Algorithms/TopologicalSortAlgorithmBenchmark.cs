@@ -77,7 +77,7 @@ namespace Benchmarks.Algorithms
 		[Benchmark(Baseline = true)]
 		public bool GraphsNET_TopologicalSort ()
 		{
-			_graph._isAcyclicCalculated = false;
+			_graph._isAcyclic = 0;
 			return _graph.TryTopologicalSort(_sharedBuffer.AsSpan());
 		}
 	}

@@ -6,56 +6,49 @@ namespace Tests.Graphs.NET.Core
 	public class GraphTests
 	{
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void ArcCountTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.ArcCount, graph.ArcCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void VertexCountTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.VertexCount, graph.VertexCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void AverageVertexDegreeTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.AverageVertexDegree, graph.AverageVertexDegree);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void DuplicateArcCountTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.DuplicateArcCount, graph.DuplicateArcCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void IsAcyclicTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.IsAcyclic, graph.IsAcyclic);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void ReflexiveVertexCountTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.ReflexiveArcsCount, graph.ReflexiveArcCount);
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void GetNeighborsTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Equal(expected.VerticesAndArcs.Count, graph.VertexCount);
@@ -75,8 +68,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void GetNeighborThrowsTests (Graph graph, ExpectedGraph expected)
 		{
 			int arcs = expected.ArcCount;
@@ -85,8 +77,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void HasArcTests (Graph graph, ExpectedGraph expected)
 		{
 			foreach ( int vertex in expected.VerticesAndArcs.Keys )
@@ -109,8 +100,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void HasArcThrowsTests (Graph graph, ExpectedGraph expected)
 		{
 			Assert.Throws<ArgumentOutOfRangeException>(() => graph.HasArc(-1, 0));
@@ -126,8 +116,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void HasVertexTests (Graph graph, ExpectedGraph expected)
 		{
 			foreach ( int expectedVertex in expected.VerticesAndArcs.Keys )
@@ -138,8 +127,7 @@ namespace Tests.Graphs.NET.Core
 		}
 
 		[Theory]
-		[MemberData(nameof(GraphTestData.GetGraphsAndExpected), MemberType = typeof(GraphTestData))]
-		[MemberData(nameof(GraphTestData.GetRandomGraphsAndExpected), MemberType = typeof(GraphTestData))]
+		[ClassData<GraphTestData>]
 		public void HasVertexThrowsTests (Graph graph, ExpectedGraph expected)
 		{
 			int arcs = expected.ArcCount;

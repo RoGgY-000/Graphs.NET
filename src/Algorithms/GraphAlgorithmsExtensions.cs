@@ -251,23 +251,21 @@ namespace Graphs.NET.Algorithms
 			{
 				throw new ArgumentException("destination span must be greater than or equal to graph vertex count", nameof(destination));
 			}
-
-			if ( graph._isAcyclicCalculated && !graph.IsAcyclic )
+			byte isAsyclic = graph._isAcyclic;
+			if ( isAsyclic == 1 )
 			{
 				return false;
 			}
 
-			if ( graph._isAcyclicCalculated && graph.IsAcyclic )
+			if ( isAsyclic == 2 )
 			{
 				TopologicalSortInCertainlyAcyclicGraph(graph, destination);
 				return true;
 			}
 
-			bool success = TopologicalSortWithAcyclicityCheck(graph, destination);
-			graph.IsAcyclic = success;
-			graph._isAcyclicCalculated = true;
-
-			return success;
+			bool isAcyclic = TopologicalSortWithAcyclicityCheck(graph, destination);
+			graph._isAcyclic = isAcyclic ? (byte) 2 : (byte) 1;
+			return isAcyclic;
 		}
 
 		internal static void TopologicalSortInCertainlyAcyclicGraph (Graph graph, Span<int> destination)

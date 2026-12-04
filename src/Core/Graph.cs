@@ -10,7 +10,7 @@ namespace Graphs.NET.Core
 	/// </summary>
 	public class Graph : IEquatable<Graph>
 	{
-		internal bool _isAcyclicCalculated = false;
+		internal byte _isAcyclic = 0; // 0 - not calculated, 1 - false, 2 - true
 		internal bool _isHashCodeCalculated = false;
 
 		internal readonly OneBitArray _activeVertices;
@@ -61,15 +61,14 @@ namespace Graphs.NET.Core
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
 			get
 			{
-				if ( _isAcyclicCalculated )
+				if ( _isAcyclic > 0 )
 				{
-					return field;
+					return _isAcyclic == 2;
 				}
-				field = GraphAlgorithmsExtensions.CalculateIsAcyclic(this);
-				_isAcyclicCalculated = true;
-				return field;
+				bool isAcyclic = GraphAlgorithmsExtensions.CalculateIsAcyclic(this);
+				_isAcyclic = isAcyclic ? (byte) 2 : (byte) 1;
+				return isAcyclic;
 			}
-			internal set;
 		}
 
 		/// <summary>
@@ -179,8 +178,8 @@ namespace Graphs.NET.Core
 			{
 				return false;
 			}
-			if ( _isAcyclicCalculated && other._isAcyclicCalculated
-				&& IsAcyclic != other.IsAcyclic )
+			if ( _isAcyclic > 0 && other._isAcyclic > 0
+				&& _isAcyclic != other._isAcyclic )
 			{
 				return false;
 			}
