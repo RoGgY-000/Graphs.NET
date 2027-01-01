@@ -16,8 +16,8 @@ namespace Graphs.NET.Core
 		internal readonly OneBitArray _activeVertices;
 		internal readonly int _maxVertexIndex;
 		internal int _hashCode;
-		private protected readonly int[] _offsets;
-		private protected readonly int[] _targets;
+		internal readonly int[] _offsets;
+		internal readonly int[] _targets;
 		private protected readonly GraphBuildingOptionsFixed _options;
 
 		/// <summary>Gets a singleton empty <see cref="Graph"/> instance containing zero vertices and arcs.</summary>

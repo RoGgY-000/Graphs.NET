@@ -10,10 +10,10 @@ namespace Graphs.NET.Core
 	/// </summary>
 	public class GraphBuilder
 	{
-		private protected OneBitArray _activeVertices = OneBitArray.Empty;
-		private protected int[] _tails = [];
-		private protected int[] _targets = [];
-		private protected int[] _nexts = [];
+		internal OneBitArray _activeVertices = OneBitArray.Empty;
+		internal int[] _tails = [];
+		internal int[] _targets = [];
+		internal int[] _nexts = [];
 		private protected int _freeListTail = -1;
 		private protected int _newArcIndex;
 
@@ -254,7 +254,7 @@ namespace Graphs.NET.Core
 				temporaryOffsets.AsSpan(0, maxVertexIndex + 2).CopyTo(offsets.AsSpan());
 				int[] targets = new int[totalEdgeCount];
 				temporaryTargets.AsSpan(0, totalEdgeCount).CopyTo(targets.AsSpan());
-				OneBitArray active = new(_activeVertices);
+				OneBitArray active = new(_activeVertices, maxVertexIndex + 1);
 				Graph g = new(VertexCount, maxVertexIndex, totalEdgeCount, offsets, targets, active, options);
 				return g;
 			}
