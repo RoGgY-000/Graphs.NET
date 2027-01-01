@@ -169,6 +169,26 @@ namespace Tests.Graphs.NET.Core
 
 		[Theory]
 		[ClassData<GraphBuilderTestData>]
+		public void Clear (GraphBuilder builder, ExpectedGraphBuilder expected)
+		{
+			builder.Clear();
+
+			Assert.Equal(0, builder.ArcCount);
+			Assert.Equal(0, builder.VertexCount);
+			Assert.True(ReferenceEquals(Graph.Empty, builder.Build()));
+
+			foreach ( KeyValuePair<int, int[]> kvp in expected.VerticesAndArcs )
+			{
+				Assert.False(builder.HasVertex(kvp.Key));
+				foreach ( int neighbor in kvp.Value )
+				{
+					Assert.False(builder.HasArc(kvp.Key, neighbor));
+				}
+			}
+		}
+
+		[Theory]
+		[ClassData<GraphBuilderTestData>]
 		public void HasArc (GraphBuilder builder, ExpectedGraphBuilder expected)
 		{
 			int[] expectedVertices = expected.VerticesAndArcs.Keys.ToArray();

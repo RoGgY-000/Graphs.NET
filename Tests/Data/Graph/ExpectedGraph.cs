@@ -32,6 +32,11 @@ namespace Tests.Data
 			}
 		}
 
+		public override bool Equals (object? obj)
+		{
+			return Equals(obj as ExpectedGraph);
+		}
+
 		public bool Equals (ExpectedGraph? other)
 		{
 			if ( other is null

@@ -266,6 +266,22 @@ namespace Graphs.NET.Core
 		}
 
 		/// <summary>
+		/// Clears vertices and arcs in this <see cref="GraphBuilder"/> instance.
+		/// </summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public void Clear ()
+		{
+			_activeVertices.AsSpan().Clear();
+			_targets.AsSpan().Clear();
+			_tails.AsSpan().Fill(-1);
+			_nexts.AsSpan().Fill(-1);
+			_freeListTail = -1;
+			_newArcIndex = 0;
+			ArcCount = 0;
+			VertexCount = 0;
+		}
+
+		/// <summary>
 		/// Determines whether a directed arc exists from <paramref name="from"/> to <paramref name="to"/>.
 		/// </summary>
 		/// <param name="from">The source vertex index.</param>
