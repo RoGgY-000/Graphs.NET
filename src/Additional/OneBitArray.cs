@@ -12,18 +12,19 @@ namespace Graphs.NET.Additional
 		public int Length { get; private set; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public OneBitArray (int capacity)
+		public OneBitArray (int length)
 		{
-			_array = new int[GetRequiredLengthFor(capacity)];
-			Length = capacity;
+			_array = new int[GetRequiredLengthFor(length)];
+			Length = length;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public OneBitArray (OneBitArray other)
+		public OneBitArray (OneBitArray other, int length)
 		{
-			_array = new int[other._array.Length];
-			other.CopyTo(this);
-			Length = other.Length;
+			Length = length;
+			int intLength = GetRequiredLengthFor(length);
+			_array = new int[intLength];
+			other._array.AsSpan(0, intLength).CopyTo(_array.AsSpan());
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]

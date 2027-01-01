@@ -3,7 +3,7 @@ using Tests.Data;
 
 namespace Tests.Graphs.NET.Core
 {
-	public class GraphTests
+	public class OneGraphTests
 	{
 		[Theory]
 		[ClassData<GraphTestData>]

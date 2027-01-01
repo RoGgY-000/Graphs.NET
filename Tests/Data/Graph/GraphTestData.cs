@@ -491,15 +491,4 @@ namespace Tests.Data
 			);
 		}
 	}
-
-	public class ExpectedGraph
-	{
-		public int ArcCount { get; set; }
-		public int VertexCount { get; set; }
-		public float AverageVertexDegree { get; set; }
-		public int DuplicateArcCount { get; set; }
-		public bool IsAcyclic { get; set; }
-		public int ReflexiveArcsCount { get; set; }
-		public Dictionary<int, int[]> VerticesAndArcs { get; set; } = [];
-	}
 }
