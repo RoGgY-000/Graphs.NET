@@ -20,19 +20,29 @@ namespace Graphs.NET.Core
 		internal readonly int[] _targets;
 		private protected readonly GraphBuildingOptionsFixed _options;
 
-		/// <summary>Gets a singleton empty <see cref="Graph"/> instance containing zero vertices and arcs.</summary>
+		/// <summary>
+		/// Gets a singleton empty <see cref="Graph"/> instance containing zero vertices and arcs.
+		/// </summary>
 		public static Graph Empty { get; } = new(0, -1, 0, [0], [], OneBitArray.Empty, GraphBuildingOptions.Default);
 
-		/// <summary>Gets the total number of directed arcs in the graph.</summary>
+		/// <summary>
+		/// Gets the total number of directed arcs in the graph.
+		/// </summary>
 		public int ArcCount { get; }
 
-		/// <summary>Gets the total number of active vertices in the graph.</summary>
+		/// <summary>
+		/// Gets the total number of active vertices in the graph.
+		/// </summary>
 		public int VertexCount { get; }
 
-		/// <summary>Gets a value indicating whether duplicate parallel arcs were allowed when building the graph.</summary>
+		/// <summary>
+		/// Gets a value indicating whether duplicate parallel arcs were allowed when building the graph.
+		/// </summary>
 		public bool IsAllowingDuplicateArcs => _options.enableDuplicateArcs;
 
-		/// <summary>Gets a value indicating whether reflexive arcs (self-loops) were allowed when building the graph.</summary>
+		/// <summary>
+		/// Gets a value indicating whether reflexive arcs (self-loops) were allowed when building the graph.
+		/// </summary>
 		public bool IsAllowingReflexiveArcs => _options.enableReflexiveArcs;
 
 		/// <summary>

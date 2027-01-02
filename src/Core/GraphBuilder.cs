@@ -17,16 +17,24 @@ namespace Graphs.NET.Core
 		private protected int _freeListTail = -1;
 		private protected int _newArcIndex;
 
-		/// <summary>Gets the current allocated capacity for arcs.</summary>
+		/// <summary>
+		/// Gets the current allocated capacity for arcs.
+		/// </summary>
 		public int ArcCapacity { get; private protected set; }
 
-		/// <summary>Gets the current number of active arcs in the builder.</summary>
+		/// <summary>
+		/// Gets the current number of active arcs in the builder.
+		/// </summary>
 		public int ArcCount { get; private protected set; }
 
-		/// <summary>Gets the current allocated capacity for vertices.</summary>
+		/// <summary>
+		/// Gets the current allocated capacity for vertices.
+		/// </summary>
 		public int VertexCapacity { get; private protected set; }
 
-		/// <summary>Gets the current number of active vertices in the builder.</summary>
+		/// <summary>
+		/// Gets the current number of active vertices in the builder.
+		/// </summary>
 		public int VertexCount { get; private protected set; }
 
 		/// <summary>

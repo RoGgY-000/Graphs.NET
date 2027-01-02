@@ -418,9 +418,9 @@ namespace Graphs.NET.Algorithms
 			int[] vertexStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
 			int[] neighborStack = ArrayPool<int>.Shared.Rent(graph._maxVertexIndex + 1);
 
-			int TwoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(graph._maxVertexIndex + 1);
-			int[] visitedArray = ArrayPool<int>.Shared.Rent(TwoBitArrayLength);
-			visitedArray.AsSpan(0, TwoBitArrayLength).Clear();
+			int twoBitArrayLength = TwoBitArraySpan.GetRequiredLengthFor(graph._maxVertexIndex + 1);
+			int[] visitedArray = ArrayPool<int>.Shared.Rent(twoBitArrayLength);
+			visitedArray.AsSpan(0, twoBitArrayLength).Clear();
 			TwoBitArraySpan visited = new(visitedArray.AsSpan());
 
 			try
