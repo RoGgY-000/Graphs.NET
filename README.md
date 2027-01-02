@@ -8,18 +8,18 @@
 
 A high-performance, zero-allocation, Native AOT-ready graph library for **.NET 8+** built on graph-specialized structures like Compressed Sparse Row (CSR) and forward star.
 
-Designed for large-scale graphs (tens to hundreds of millions of vertices) where traditional object-oriented graph libraries suffer from heavy memory overhead and GC pressure.
+Designed for medium and large graphs (thousands to hundreds of millions of vertices) where traditional object-oriented graph libraries suffer from heavy memory overhead and GC pressure.
 
 ---
 
 ## Key Features
 
-* **Compressed Sparse Row (CSR) Storage:** Immutable `Graph` instances store topology in flat, contiguous arrays (`_offsets` and `_targets`), maximizing CPU cache locality and eliminating per-vertex/per-edge heap allocations.
-* **Zero-Allocation Traversal:** Neighbor access returns sorted `ReadOnlySpan<int>` directly over the underlying target buffer (`GetNeighbors(int vertex)`).
-* **O(1) Arc Slot Recycling:** `GraphBuilder` uses an intrusive free-list over its internal edge buffer, reusing freed slots in `O(1)` time with zero extra allocations upon arc or vertex removal.
-* **Bit-Packed State Primitives:** Custom `OneBitArray` and  `TwoBitArraySpan` (`ref struct`) pack vertex states into 1 or 2 bits per vertex instead of `bool[]` or `HashSet<int>`.
-* **Iterative Algorithms (No Recursion):** Graph traversals rely on pooled stacks (`ArrayPool<int>.Shared`), preventing `StackOverflowException` on deep graphs with millions of vertices.
-* **Native AOT Compatible:** Built without reflection or dynamic code generation (`<IsAotCompatible>true</IsAotCompatible>`).
+* **Compressed Sparse Row (CSR) Implementation:** Immutable `Graph` instances store topology in flat arrays, maximizing CPU cache locality and eliminating per-vertex/per-edge allocations.
+* **Zero-Allocation Algorithms:** Neighbor access returns sorted `ReadOnlySpan<int>` directly over the underlying array, and working buffers are rented from `ArrayPool` and returned after the traversal.
+* **Cached Properties And Hash:** `Graph`'s hash and properties like `IsAcyclic` are implemetned as lazy and calculated only once for each `Graph`, after the calculation they are accessible for O(1).
+* **Bit-Packed State Primitives:** Custom bit arrays pack vertex states into 1 or 2 bits per vertex instead of `bool[]` or `HashSet<int>`.
+* **Iterative Algorithms (No Recursion):** Graph traversals rely on stacks, preventing `StackOverflowException` on deep graphs with millions of vertices.
+* **Native AOT Compatible:** Built without reflection or dynamic code generation.
 
 ---
 

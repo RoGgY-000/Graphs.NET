@@ -4,35 +4,37 @@ namespace Graphs.NET.Additional
 {
 	internal class OneBitArray
 	{
-		private readonly int[] _array;
+		internal readonly int[] _array;
 
 		public static readonly OneBitArray Empty = new(0);
 
 		public int Length { get; private set; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public OneBitArray (int capacity)
+		public OneBitArray (int length)
 		{
-			_array = new int[GetRequiredLengthFor(capacity)];
-			Length = capacity;
+			_array = new int[GetRequiredLengthFor(length)];
+			Length = length;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public OneBitArray (OneBitArray other)
+		public OneBitArray (OneBitArray other, int length)
 		{
-			_array = new int[other._array.Length];
-			other.CopyTo(this);
-			Length = other.Length;
+			Length = length;
+			int intLength = GetRequiredLengthFor(length);
+			_array = new int[intLength];
+			other._array.AsSpan(0, intLength).CopyTo(_array.AsSpan());
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static int GetRequiredLengthFor (int itemCount) => (itemCount + 31) >> 5;
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static void Resize (ref OneBitArray array, int newCapacity)
 		{
 			if ( array == null )
 			{
-				array = new OneBitArray(newCapacity);
+				array = newCapacity == 0 ? Empty : new OneBitArray(newCapacity);
 			}
 			else if ( array.Length < newCapacity )
 			{
@@ -60,6 +62,18 @@ namespace Graphs.NET.Additional
 				int clearingMask = ~(1 << bitOffset);
 				_array[intIndex] = (_array[intIndex] & clearingMask) | (value << bitOffset);
 			}
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public Span<int> AsSpan ()
+		{
+			return _array.AsSpan();
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool SequenceEqual (OneBitArray other)
+		{
+			return _array.SequenceEqual(other._array);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]

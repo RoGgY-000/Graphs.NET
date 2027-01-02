@@ -10,23 +10,31 @@ namespace Graphs.NET.Core
 	/// </summary>
 	public class GraphBuilder
 	{
-		private protected OneBitArray _activeVertices = OneBitArray.Empty;
-		private protected int[] _tails = [];
-		private protected int[] _targets = [];
-		private protected int[] _nexts = [];
+		internal OneBitArray _activeVertices = OneBitArray.Empty;
+		internal int[] _tails = [];
+		internal int[] _targets = [];
+		internal int[] _nexts = [];
 		private protected int _freeListTail = -1;
 		private protected int _newArcIndex;
 
-		/// <summary>Gets the current allocated capacity for arcs.</summary>
+		/// <summary>
+		/// Gets the current allocated capacity for arcs.
+		/// </summary>
 		public int ArcCapacity { get; private protected set; }
 
-		/// <summary>Gets the current number of active arcs in the builder.</summary>
+		/// <summary>
+		/// Gets the current number of active arcs in the builder.
+		/// </summary>
 		public int ArcCount { get; private protected set; }
 
-		/// <summary>Gets the current allocated capacity for vertices.</summary>
+		/// <summary>
+		/// Gets the current allocated capacity for vertices.
+		/// </summary>
 		public int VertexCapacity { get; private protected set; }
 
-		/// <summary>Gets the current number of active vertices in the builder.</summary>
+		/// <summary>
+		/// Gets the current number of active vertices in the builder.
+		/// </summary>
 		public int VertexCount { get; private protected set; }
 
 		/// <summary>
@@ -59,7 +67,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(from, VertexCapacity);
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(to, VertexCapacity);
 
-			if ( _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+			if ( !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				throw new ArgumentOutOfRangeException();
 			}
@@ -105,7 +113,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(v1, VertexCapacity);
 			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(v2, VertexCapacity);
 
-			if ( _activeVertices[v1] == 0 || _activeVertices[v2] == 0 )
+			if ( !HasVertexUnckecked(v1) || !HasVertexUnckecked(v2) )
 			{
 				throw new ArgumentOutOfRangeException();
 			}
@@ -213,7 +221,7 @@ namespace Graphs.NET.Core
 				int maxVertexIndex = 0;
 				for ( int vertex = 0; vertex < VertexCapacity; vertex++ )
 				{
-					if ( _activeVertices[vertex] == 1 )
+					if ( HasVertexUnckecked(vertex) )
 					{
 						maxVertexIndex = vertex;
 
@@ -254,7 +262,7 @@ namespace Graphs.NET.Core
 				temporaryOffsets.AsSpan(0, maxVertexIndex + 2).CopyTo(offsets.AsSpan());
 				int[] targets = new int[totalEdgeCount];
 				temporaryTargets.AsSpan(0, totalEdgeCount).CopyTo(targets.AsSpan());
-				OneBitArray active = new(_activeVertices);
+				OneBitArray active = new(_activeVertices, maxVertexIndex + 1);
 				Graph g = new(VertexCount, maxVertexIndex, totalEdgeCount, offsets, targets, active, options);
 				return g;
 			}
@@ -263,6 +271,22 @@ namespace Graphs.NET.Core
 				pool.Return(temporaryOffsets);
 				pool.Return(temporaryTargets);
 			}
+		}
+
+		/// <summary>
+		/// Clears vertices and arcs in this <see cref="GraphBuilder"/> instance.
+		/// </summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public void Clear ()
+		{
+			_activeVertices.AsSpan().Clear();
+			_targets.AsSpan().Clear();
+			_tails.AsSpan().Fill(-1);
+			_nexts.AsSpan().Fill(-1);
+			_freeListTail = -1;
+			_newArcIndex = 0;
+			ArcCount = 0;
+			VertexCount = 0;
 		}
 
 		/// <summary>
@@ -279,7 +303,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(to);
 
 			if ( from >= VertexCapacity || to >= VertexCapacity
-				|| _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+				|| !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				return false;
 			}
@@ -308,7 +332,7 @@ namespace Graphs.NET.Core
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
-			return vertex < VertexCapacity && _activeVertices[vertex] == 1;
+			return vertex < VertexCapacity && HasVertexUnckecked(vertex);
 		}
 
 		/// <summary>
@@ -323,7 +347,7 @@ namespace Graphs.NET.Core
 			ArgumentOutOfRangeException.ThrowIfNegative(to);
 
 			if ( from >= VertexCapacity || to >= VertexCapacity
-				|| _activeVertices[from] == 0 || _activeVertices[to] == 0 )
+				|| !HasVertexUnckecked(from) || !HasVertexUnckecked(to) )
 			{
 				return;
 			}
@@ -369,7 +393,7 @@ namespace Graphs.NET.Core
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(vertex);
 
-			if ( vertex >= VertexCapacity || _activeVertices[vertex] == 0 )
+			if ( vertex >= VertexCapacity || !HasVertexUnckecked(vertex) )
 			{
 				return;
 			}
@@ -391,7 +415,7 @@ namespace Graphs.NET.Core
 
 			for ( int currentVertex = 0; currentVertex < VertexCapacity; currentVertex++ )
 			{
-				if ( _activeVertices[currentVertex] == 1 )
+				if ( HasVertexUnckecked(currentVertex) )
 				{
 					pointer = _tails[currentVertex];
 
@@ -464,6 +488,12 @@ namespace Graphs.NET.Core
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private protected bool HasVertexUnckecked (int vertex)
+		{
+			return _activeVertices[vertex] == 1;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private protected int InsertArc (int from, int to)
 		{
 			int arcIndex;
@@ -489,7 +519,7 @@ namespace Graphs.NET.Core
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private protected void CreateVertexIfNotExists (int vertex)
 		{
-			if ( _activeVertices[vertex] == 0 )
+			if ( !HasVertexUnckecked(vertex) )
 			{
 				_activeVertices[vertex] = 1;
 				VertexCount++;
